@@ -1,0 +1,6 @@
+@BioskopAPI_HostAddress = http://localhost:5249
+
+GET {{BioskopAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
