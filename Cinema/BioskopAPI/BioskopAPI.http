@@ -34,3 +34,43 @@ DELETE {{host}}/api/filmovi/1
 
 ### Brisanje novog filma (204)
 DELETE {{host}}/api/filmovi/13
+
+### Sve sale (200)
+GET {{host}}/api/sale
+
+### Projekcije za jedan dan (200)
+GET {{host}}/api/projekcije?datum=2026-12-11
+
+### Projekcije jednog filma (200)
+GET {{host}}/api/projekcije?filmId=3
+
+### Jedna projekcija (200)
+GET {{host}}/api/projekcije/1
+
+### Slobodna mesta (200): 180 sedista, VIP redovi 11 i 12 sa vecom cenom
+GET {{host}}/api/projekcije/1/slobodna-mesta
+
+### Slobodna mesta za nepostojecu projekciju (404)
+GET {{host}}/api/projekcije/99999/slobodna-mesta
+
+### Nova projekcija u slobodnom terminu (201)
+POST {{host}}/api/projekcije
+Content-Type: application/json
+
+{
+  "filmId": 1,
+  "salaId": 1,
+  "pocetak": "2026-12-11T09:00:00",
+  "osnovnaCena": 450
+}
+
+### Projekcija koja se preklapa sa onom u 12:00 (409)
+POST {{host}}/api/projekcije
+Content-Type: application/json
+
+{
+  "filmId": 1,
+  "salaId": 1,
+  "pocetak": "2026-12-11T12:30:00",
+  "osnovnaCena": 450
+}
