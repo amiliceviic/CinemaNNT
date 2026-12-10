@@ -18,6 +18,11 @@ namespace Infrastructure
             services.AddDbContext<CinemaDbContext>(options =>
                 options.UseSqlServer(connectionString));
 
+            services.AddDbContext<CinemaDbContext>(options => options
+                .UseSqlServer(connectionString)
+                .UseSeeding((context, _) => DbSeeder.Seed((CinemaDbContext)context))
+                .UseAsyncSeeding((context, _, ct) => DbSeeder.SeedAsync((CinemaDbContext)context, ct)));
+
             return services;
         }
     }
