@@ -74,3 +74,35 @@ Content-Type: application/json
   "pocetak": "2026-12-11T12:30:00",
   "osnovnaCena": 450
 }
+
+### Film bez naziva i sa trajanjem 0 (400, dve greske)
+POST {{host}}/api/filmovi
+Content-Type: application/json
+
+{
+  "naziv": "",
+  "trajanjeMinuta": 0
+}
+
+### Izmena sa predugim trajanjem (400)
+PUT {{host}}/api/filmovi/1
+Content-Type: application/json
+
+{
+  "naziv": "Poslednji voz za Beograd",
+  "trajanjeMinuta": 1000
+}
+
+### Projekcija u proslosti i sa negativnom cenom (400, dve greske)
+POST {{host}}/api/projekcije
+Content-Type: application/json
+
+{
+  "filmId": 1,
+  "salaId": 1,
+  "pocetak": "2020-01-01T18:00:00",
+  "osnovnaCena": -5
+}
+
+### Slobodna mesta za Id 0 (400)
+GET {{host}}/api/projekcije/0/slobodna-mesta

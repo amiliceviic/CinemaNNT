@@ -17,30 +17,50 @@ namespace CinemaAPI.ErrorHandling
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken ct)
         {
-            var (status, naslov) = exception switch
+            ProblemDetails problem = exception switch
             {
-                NotFoundException => (StatusCodes.Status404NotFound, "Resurs ne postoji"),
-                ConflictException => (StatusCodes.Status409Conflict, "Sukob sa stanjem sistema"),
-                _ => (StatusCodes.Status500InternalServerError, "Greška na serveru")
+                FluentValidation.ValidationException ve => new ValidationProblemDetails(
+                    ve.Errors
+                      .GroupBy(e => e.PropertyName)
+                      .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray()))
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Neispravni podaci"
+                },
+
+                NotFoundException => new ProblemDetails
+                {
+                    Status = StatusCodes.Status404NotFound,
+                    Title = "Resurs ne postoji",
+                    Detail = exception.Message
+                },
+
+                ConflictException => new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Sukob sa stanjem sistema",
+                    Detail = exception.Message
+                },
+
+                _ => new ProblemDetails
+                {
+                    Status = StatusCodes.Status500InternalServerError,
+                    Title = "Greška na serveru"
+                }
             };
 
-            if (status == StatusCodes.Status500InternalServerError)
+            if (problem.Status == StatusCodes.Status500InternalServerError)
             {
                 _logger.LogError(exception, "Neobrađena greška");
             }
 
-            httpContext.Response.StatusCode = status;
+            httpContext.Response.StatusCode = problem.Status!.Value;
 
             return await _problemDetails.TryWriteAsync(new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 Exception = exception,
-                ProblemDetails = new ProblemDetails
-                {
-                    Status = status,
-                    Title = naslov,
-                    Detail = status == StatusCodes.Status500InternalServerError ? null : exception.Message
-                }
+                ProblemDetails = problem
             });
         }
     }
