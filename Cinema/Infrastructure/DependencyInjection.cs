@@ -1,4 +1,5 @@
-﻿using Infrastructure.Persistence;
+﻿using Application.Abstractions;
+using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,16 +13,15 @@ namespace Infrastructure
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("Bioskop") ?? throw new InvalidOperationException(
-                    "Nedostaje connection string 'Bioskop' u appsettings.json.");
-
-            services.AddDbContext<CinemaDbContext>(options =>
-                options.UseSqlServer(connectionString));
+            var connectionString = configuration.GetConnectionString("Bioskop")
+                ?? throw new InvalidOperationException("Nedostaje connection string 'Bioskop' u appsettings.json.");
 
             services.AddDbContext<CinemaDbContext>(options => options
                 .UseSqlServer(connectionString)
                 .UseSeeding((context, _) => DbSeeder.Seed((CinemaDbContext)context))
                 .UseAsyncSeeding((context, _, ct) => DbSeeder.SeedAsync((CinemaDbContext)context, ct)));
+
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             return services;
         }
