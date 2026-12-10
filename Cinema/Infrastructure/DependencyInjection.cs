@@ -1,5 +1,7 @@
 ﻿using Application.Abstractions;
+using Infrastructure.Identity;
 using Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +24,16 @@ namespace Infrastructure
                 .UseAsyncSeeding((context, _, ct) => DbSeeder.SeedAsync((CinemaDbContext)context, ct)));
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            services.AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+            })
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<CinemaDbContext>();
+
+            services.AddScoped<IIdentityService, IdentityService>();
 
             return services;
         }

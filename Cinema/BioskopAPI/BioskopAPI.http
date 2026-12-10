@@ -106,3 +106,84 @@ Content-Type: application/json
 
 ### Slobodna mesta za Id 0 (400)
 GET {{host}}/api/projekcije/0/slobodna-mesta
+
+### Prijava admina (200, vraca token)
+# @name admin
+POST {{host}}/api/auth/prijava
+Content-Type: application/json
+
+{
+  "email": "admin@bioskop.rs",
+  "lozinka": "Admin123!"
+}
+
+### Prijava test kupca (200)
+# @name kupac
+POST {{host}}/api/auth/prijava
+Content-Type: application/json
+
+{
+  "email": "kupac001@test.rs",
+  "lozinka": "Test123!"
+}
+
+### Pogresna lozinka (401)
+POST {{host}}/api/auth/prijava
+Content-Type: application/json
+
+{
+  "email": "admin@bioskop.rs",
+  "lozinka": "pogresna"
+}
+
+### Novi film bez tokena (401)
+POST {{host}}/api/filmovi
+Content-Type: application/json
+
+{
+  "naziv": "Film bez prijave",
+  "trajanjeMinuta": 100
+}
+
+### Novi film kao kupac (403)
+POST {{host}}/api/filmovi
+Authorization: Bearer {{kupac.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "naziv": "Film kupca",
+  "trajanjeMinuta": 100
+}
+
+### Registracija novog kupca (201)
+POST {{host}}/api/auth/registracija
+Content-Type: application/json
+
+{
+  "email": "novi@test.rs",
+  "lozinka": "Lozinka123!",
+  "ime": "Pera",
+  "prezime": "Peric"
+}
+
+### Ista registracija ponovo (409)
+POST {{host}}/api/auth/registracija
+Content-Type: application/json
+
+{
+  "email": "novi@test.rs",
+  "lozinka": "Lozinka123!",
+  "ime": "Pera",
+  "prezime": "Peric"
+}
+
+### Prekratka lozinka (400)
+POST {{host}}/api/auth/registracija
+Content-Type: application/json
+
+{
+  "email": "drugi@test.rs",
+  "lozinka": "abc",
+  "ime": "Mika",
+  "prezime": "Mikic"
+}

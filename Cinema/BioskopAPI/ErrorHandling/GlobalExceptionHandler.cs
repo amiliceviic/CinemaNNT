@@ -42,6 +42,13 @@ namespace CinemaAPI.ErrorHandling
                     Detail = exception.Message
                 },
 
+                UnauthorizedException => new ProblemDetails
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Neuspešna prijava",
+                    Detail = exception.Message
+                },
+
                 _ => new ProblemDetails
                 {
                     Status = StatusCodes.Status500InternalServerError,

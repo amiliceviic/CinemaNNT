@@ -4,6 +4,8 @@ using Application.Projekcije.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Application.Auth;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CinemaAPI.Controllers
 {
@@ -32,6 +34,7 @@ namespace CinemaAPI.Controllers
             => Ok(await _sender.Send(new GetSlobodnaMestaQuery(id), ct));
 
         [HttpPost]
+        [Authorize(Roles = Uloge.Admin)]
         public async Task<IActionResult> Create(CreateProjekcijaCommand command, CancellationToken ct)
         {
             var id = await _sender.Send(command, ct);

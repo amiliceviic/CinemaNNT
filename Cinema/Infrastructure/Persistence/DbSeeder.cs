@@ -1,6 +1,9 @@
-﻿using Domain;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Application.Auth;
+using Domain;
+using Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,26 +19,27 @@ namespace Infrastructure.Persistence
         private const decimal VipDoplata = 300m;
         private const int BrojDana = 14;
 
+        public const string AdminEmail = "admin@bioskop.rs";
+        public const string AdminLozinka = "Admin123!";
+        public const int BrojTestKupaca = 100;
+        public const string LozinkaTestKupaca = "Test123!";
+
         private static readonly TimeSpan[] Termini =
         [
-            new(12, 0, 0), 
-            new(14, 30, 0),
-            new(17, 0, 0), 
-            new(19, 30, 0), 
-            new(22, 0, 0)
+            new(12, 0, 0), new(14, 30, 0), new(17, 0, 0), new(19, 30, 0), new(22, 0, 0)
         ];
 
         public static async Task SeedAsync(CinemaDbContext db, CancellationToken ct = default)
         {
-            if (await db.Filmovi.AnyAsync(ct)) return;
-            DodajPodatke(db);
+            if (!await db.Filmovi.AnyAsync(ct)) DodajPodatke(db);
+            if (!await db.Users.AnyAsync(ct)) DodajKorisnike(db);
             await db.SaveChangesAsync(ct);
         }
 
         public static void Seed(CinemaDbContext db)
         {
-            if (db.Filmovi.Any()) return;
-            DodajPodatke(db);
+            if (!db.Filmovi.Any()) DodajPodatke(db);
+            if (!db.Users.Any()) DodajKorisnike(db);
             db.SaveChanges();
         }
 
@@ -47,6 +51,41 @@ namespace Infrastructure.Persistence
             db.Sale.AddRange(sale);
             db.Projekcije.AddRange(NapraviProjekcije(filmovi, sale));
         }
+
+        private static void DodajKorisnike(CinemaDbContext db)
+        {
+            var adminUloga = new IdentityRole(Uloge.Admin) { NormalizedName = Uloge.Admin.ToUpperInvariant() };
+            var kupacUloga = new IdentityRole(Uloge.Kupac) { NormalizedName = Uloge.Kupac.ToUpperInvariant() };
+            db.Roles.AddRange(adminUloga, kupacUloga);
+
+            var hasher = new PasswordHasher<ApplicationUser>();
+
+            var admin = NapraviKorisnika(AdminEmail, "Admin", "Bioskopa");
+            admin.PasswordHash = hasher.HashPassword(admin, AdminLozinka);
+            db.Users.Add(admin);
+            db.UserRoles.Add(new IdentityUserRole<string> { UserId = admin.Id, RoleId = adminUloga.Id });
+
+            var hesTestLozinke = hasher.HashPassword(new ApplicationUser(), LozinkaTestKupaca);
+
+            for (int i = 1; i <= BrojTestKupaca; i++)
+            {
+                var kupac = NapraviKorisnika($"kupac{i:000}@test.rs", "Test", $"Kupac {i}");
+                kupac.PasswordHash = hesTestLozinke;
+                db.Users.Add(kupac);
+                db.UserRoles.Add(new IdentityUserRole<string> { UserId = kupac.Id, RoleId = kupacUloga.Id });
+            }
+        }
+
+        private static ApplicationUser NapraviKorisnika(string email, string ime, string prezime) => new()
+        {
+            UserName = email,
+            NormalizedUserName = email.ToUpperInvariant(),
+            Email = email,
+            NormalizedEmail = email.ToUpperInvariant(),
+            EmailConfirmed = true,
+            Ime = ime,
+            Prezime = prezime
+        };
 
         private static List<Film> NapraviFilmove() =>
         [
@@ -67,21 +106,28 @@ namespace Infrastructure.Persistence
         private static List<Sala> NapraviSale()
         {
             var sale = new List<Sala>();
+
             for (int s = 1; s <= BrojSala; s++)
             {
                 var sala = new Sala { Naziv = $"Sala {s}" };
+
                 for (int red = 1; red <= RedovaPoSali; red++)
                 {
                     bool vipRed = red > RedovaPoSali - VipRedova;
+
                     for (int broj = 1; broj <= SedistaPoRedu; broj++)
                     {
-                        Sediste sediste = vipRed ? new VipSediste { Red = red, Broj = broj, Doplata = VipDoplata }
+                        Sediste sediste = vipRed
+                            ? new VipSediste { Red = red, Broj = broj, Doplata = VipDoplata }
                             : new StandardnoSediste { Red = red, Broj = broj };
+
                         sala.Sedista.Add(sediste);
                     }
                 }
+
                 sale.Add(sala);
             }
+
             return sale;
         }
 
@@ -108,6 +154,7 @@ namespace Infrastructure.Persistence
                     }
                 }
             }
+
             return projekcije;
         }
     }
