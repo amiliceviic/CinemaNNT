@@ -1,6 +1,36 @@
-@BioskopAPI_HostAddress = http://localhost:5249
+@host = http://localhost:5249
 
-GET {{BioskopAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+### Svi filmovi (200)
+GET {{host}}/api/filmovi
 
-###
+### Jedan film (200)
+GET {{host}}/api/filmovi/1
+
+### Nepostojeci film (404)
+GET {{host}}/api/filmovi/9999
+
+### Novi film (201)
+POST {{host}}/api/filmovi
+Content-Type: application/json
+
+{
+  "naziv": "Test film",
+  "trajanjeMinuta": 100,
+  "opis": "Probni film"
+}
+
+### Izmena filma (204)
+PUT {{host}}/api/filmovi/13
+Content-Type: application/json
+
+{
+  "naziv": "Test film 2",
+  "trajanjeMinuta": 105,
+  "opis": "Izmenjen"
+}
+
+### Brisanje filma koji ima projekcije (409)
+DELETE {{host}}/api/filmovi/1
+
+### Brisanje novog filma (204)
+DELETE {{host}}/api/filmovi/13

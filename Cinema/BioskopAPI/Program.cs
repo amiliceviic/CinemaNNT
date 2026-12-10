@@ -1,17 +1,22 @@
+using CinemaAPI.ErrorHandling;
 using Infrastructure;
-using Infrastructure.Persistence;
+using Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ---------- servisi (DI) ----------
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ---------- HTTP pipeline ----------
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
