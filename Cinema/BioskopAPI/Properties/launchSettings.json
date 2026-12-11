@@ -18,6 +18,19 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "loadtest": {
+      "commandName": "Project",
+      "dotnetRunMessages": false,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5249",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Logging__LogLevel__Default": "Warning",
+        "Logging__LogLevel__Microsoft.Hosting.Lifetime": "Information",
+        "Logging__LogLevel__Microsoft.EntityFrameworkCore": "Warning",
+        "Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command": "Warning"
+      }
     }
   }
 }

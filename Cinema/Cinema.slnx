@@ -3,4 +3,5 @@
   <Project Path="BioskopAPI/CinemaAPI.csproj" />
   <Project Path="Domain/Domain.csproj" />
   <Project Path="Infrastructure/Infrastructure.csproj" />
+  <Project Path="LoadTests/LoadTests.csproj" Id="bd8743f8-6ae8-4a8a-97aa-7808c4c7ba7e" />
 </Solution>
