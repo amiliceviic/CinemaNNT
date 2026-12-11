@@ -1,113 +1,16 @@
 @host = http://localhost:5249
+@datum = 2026-12-11
+@projekcijaId = 561
+@sedisteStandard = 1
+@sedisteVip = 1201
 
-### Svi filmovi (200)
-GET {{host}}/api/filmovi
+# ---- TOKENI: posle prijave ----
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJDaW5lbWFDbGllbnQiLCJpc3MiOiJDaW5lbWFBcGkiLCJleHAiOjE3OTY5NTkwODMsInN1YiI6IjQ1NDA1NDYzLTI3YmItNDJhNi05MjQwLTY5YzY0YzhkYmJkMyIsImVtYWlsIjoiYWRtaW5AYmlvc2tvcC5ycyIsInJvbGUiOiJBZG1pbiIsImlhdCI6MTc5Njk1MTg4MywibmJmIjoxNzk2OTUxODgzfQ.magGRv9RNJ0V83zIRTBX_lRBdKBxTi9IhIKsZ7X_sho
+@kupacToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJDaW5lbWFDbGllbnQiLCJpc3MiOiJDaW5lbWFBcGkiLCJleHAiOjE3OTY5NjAxODYsInN1YiI6ImNmYmNhMjU5LThhYjAtNGI4Zi1hZjEzLTExMjlkMWJkZTc1YiIsImVtYWlsIjoia3VwYWMwMDFAdGVzdC5ycyIsInJvbGUiOiJLdXBhYyIsImlhdCI6MTc5Njk1Mjk4NiwibmJmIjoxNzk2OTUyOTg2fQ.setFR1eHIrNIEC1VBsPLSz-LiyzTaRe_smRu3_6Sdfs
 
-### Jedan film (200)
-GET {{host}}/api/filmovi/1
+# ============================ PRIJAVA (prvo) ===========================
 
-### Nepostojeci film (404)
-GET {{host}}/api/filmovi/9999
-
-### Novi film (201)
-POST {{host}}/api/filmovi
-Content-Type: application/json
-
-{
-  "naziv": "Test film",
-  "trajanjeMinuta": 100,
-  "opis": "Probni film"
-}
-
-### Izmena filma (204)
-PUT {{host}}/api/filmovi/13
-Content-Type: application/json
-
-{
-  "naziv": "Test film 2",
-  "trajanjeMinuta": 105,
-  "opis": "Izmenjen"
-}
-
-### Brisanje filma koji ima projekcije (409)
-DELETE {{host}}/api/filmovi/1
-
-### Brisanje novog filma (204)
-DELETE {{host}}/api/filmovi/13
-
-### Sve sale (200)
-GET {{host}}/api/sale
-
-### Projekcije za jedan dan (200)
-GET {{host}}/api/projekcije?datum=2026-12-11
-
-### Projekcije jednog filma (200)
-GET {{host}}/api/projekcije?filmId=3
-
-### Jedna projekcija (200)
-GET {{host}}/api/projekcije/1
-
-### Slobodna mesta (200): 180 sedista, VIP redovi 11 i 12 sa vecom cenom
-GET {{host}}/api/projekcije/1/slobodna-mesta
-
-### Slobodna mesta za nepostojecu projekciju (404)
-GET {{host}}/api/projekcije/99999/slobodna-mesta
-
-### Nova projekcija u slobodnom terminu (201)
-POST {{host}}/api/projekcije
-Content-Type: application/json
-
-{
-  "filmId": 1,
-  "salaId": 1,
-  "pocetak": "2026-12-11T09:00:00",
-  "osnovnaCena": 450
-}
-
-### Projekcija koja se preklapa sa onom u 12:00 (409)
-POST {{host}}/api/projekcije
-Content-Type: application/json
-
-{
-  "filmId": 1,
-  "salaId": 1,
-  "pocetak": "2026-12-11T12:30:00",
-  "osnovnaCena": 450
-}
-
-### Film bez naziva i sa trajanjem 0 (400, dve greske)
-POST {{host}}/api/filmovi
-Content-Type: application/json
-
-{
-  "naziv": "",
-  "trajanjeMinuta": 0
-}
-
-### Izmena sa predugim trajanjem (400)
-PUT {{host}}/api/filmovi/1
-Content-Type: application/json
-
-{
-  "naziv": "Poslednji voz za Beograd",
-  "trajanjeMinuta": 1000
-}
-
-### Projekcija u proslosti i sa negativnom cenom (400, dve greske)
-POST {{host}}/api/projekcije
-Content-Type: application/json
-
-{
-  "filmId": 1,
-  "salaId": 1,
-  "pocetak": "2020-01-01T18:00:00",
-  "osnovnaCena": -5
-}
-
-### Slobodna mesta za Id 0 (400)
-GET {{host}}/api/projekcije/0/slobodna-mesta
-
-### Prijava admina (200, vraca token)
+### Prijava admina (200)
 # @name admin
 POST {{host}}/api/auth/prijava
 Content-Type: application/json
@@ -136,6 +39,68 @@ Content-Type: application/json
   "lozinka": "pogresna"
 }
 
+# ============================== FILMOVI ================================
+
+### Svi filmovi (200)
+GET {{host}}/api/filmovi
+
+### Jedan film (200)
+GET {{host}}/api/filmovi/1
+
+### Nepostojeci film (404)
+GET {{host}}/api/filmovi/9999
+
+### Novi film kao admin (201)
+# @name noviFilm
+POST {{host}}/api/filmovi
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "naziv": "Test film",
+  "trajanjeMinuta": 100,
+  "opis": "Probni film"
+}
+
+### Izmena novog filma (204)
+PUT {{noviFilm.response.headers.Location}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "naziv": "Test film 2",
+  "trajanjeMinuta": 105,
+  "opis": "Izmenjen"
+}
+
+### Brisanje novog filma (204)
+DELETE {{noviFilm.response.headers.Location}}
+Authorization: Bearer {{adminToken}}
+
+### Brisanje filma koji ima projekcije (409)
+DELETE {{host}}/api/filmovi/1
+Authorization: Bearer {{adminToken}}
+
+### Film bez naziva i sa trajanjem 0 (400, dve greske)
+POST {{host}}/api/filmovi
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "naziv": "",
+  "trajanjeMinuta": 0
+}
+
+### Izmena sa predugim trajanjem (400)
+PUT {{host}}/api/filmovi/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "naziv": "Poslednji voz za Beograd",
+  "trajanjeMinuta": 1000
+}
+
 ### Novi film bez tokena (401)
 POST {{host}}/api/filmovi
 Content-Type: application/json
@@ -147,7 +112,7 @@ Content-Type: application/json
 
 ### Novi film kao kupac (403)
 POST {{host}}/api/filmovi
-Authorization: Bearer {{kupac.response.body.$.accessToken}}
+Authorization: Bearer {{kupacToken}}
 Content-Type: application/json
 
 {
@@ -155,7 +120,70 @@ Content-Type: application/json
   "trajanjeMinuta": 100
 }
 
-### Registracija novog kupca (201)
+# =============================== SALE ==================================
+
+### Sve sale (200)
+GET {{host}}/api/sale
+
+# ============================ PROJEKCIJE ===============================
+
+### Projekcije za jedan dan (200)
+GET {{host}}/api/projekcije?datum={{datum}}
+
+### Projekcije jednog filma (200)
+GET {{host}}/api/projekcije?filmId=3
+
+### Jedna projekcija (200)
+GET {{host}}/api/projekcije/1
+
+### Slobodna mesta (200): 180 sedista, VIP redovi 11 i 12 sa vecom cenom
+GET {{host}}/api/projekcije/1/slobodna-mesta
+
+### Slobodna mesta za nepostojecu projekciju (404)
+GET {{host}}/api/projekcije/99999/slobodna-mesta
+
+### Slobodna mesta za Id 0 (400)
+GET {{host}}/api/projekcije/0/slobodna-mesta
+
+### Nova projekcija u 09:00, slobodan termin (201 prvi put, posle 409)
+POST {{host}}/api/projekcije
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "filmId": 1,
+  "salaId": 1,
+  "pocetak": "{{datum}}T09:00:00",
+  "osnovnaCena": 450
+}
+
+### Projekcija koja se preklapa sa onom u 12:00 (409)
+POST {{host}}/api/projekcije
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "filmId": 1,
+  "salaId": 1,
+  "pocetak": "{{datum}}T12:30:00",
+  "osnovnaCena": 450
+}
+
+### Projekcija u proslosti i sa negativnom cenom (400, dve greske)
+POST {{host}}/api/projekcije
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "filmId": 1,
+  "salaId": 1,
+  "pocetak": "2020-01-01T18:00:00",
+  "osnovnaCena": -5
+}
+
+# ============================ REGISTRACIJA =============================
+
+### Registracija novog kupca (201 prvi put, posle 409 - promena email-a)
 POST {{host}}/api/auth/registracija
 Content-Type: application/json
 
@@ -187,3 +215,74 @@ Content-Type: application/json
   "ime": "Mika",
   "prezime": "Mikic"
 }
+
+# ============================== KARTE ==================================
+
+### Slobodna mesta za izabranu projekciju (200)
+GET {{host}}/api/projekcije/{{projekcijaId}}/slobodna-mesta
+
+### Kupovina standardnog sedista (201)
+POST {{host}}/api/karte
+Authorization: Bearer {{kupacToken}}
+Content-Type: application/json
+
+{
+  "projekcijaId": {{projekcijaId}},
+  "sedisteId": {{sedisteStandard}}
+}
+
+### Isto sediste ponovo (409)
+POST {{host}}/api/karte
+Authorization: Bearer {{kupacToken}}
+Content-Type: application/json
+
+{
+  "projekcijaId": {{projekcijaId}},
+  "sedisteId": {{sedisteStandard}}
+}
+
+### VIP sediste (201, cena sa doplatom)
+POST {{host}}/api/karte
+Authorization: Bearer {{kupacToken}}
+Content-Type: application/json
+
+{
+  "projekcijaId": {{projekcijaId}},
+  "sedisteId": {{sedisteVip}}
+}
+
+### Kupovina bez tokena (401)
+POST {{host}}/api/karte
+Content-Type: application/json
+
+{
+  "projekcijaId": {{projekcijaId}},
+  "sedisteId": {{sedisteStandard}}
+}
+
+### Nepostojeca projekcija (404)
+POST {{host}}/api/karte
+Authorization: Bearer {{kupacToken}}
+Content-Type: application/json
+
+{
+  "projekcijaId": 999999,
+  "sedisteId": {{sedisteStandard}}
+}
+
+### Neispravan zahtev (400)
+POST {{host}}/api/karte
+Authorization: Bearer {{kupacToken}}
+Content-Type: application/json
+
+{
+  "projekcijaId": {{projekcijaId}},
+  "sedisteId": 0
+}
+
+### Moje karte (200, dve karte)
+GET {{host}}/api/karte/moje
+Authorization: Bearer {{kupacToken}}
+
+### Moje karte bez tokena (401)
+GET {{host}}/api/karte/moje
