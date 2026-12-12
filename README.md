@@ -1,4 +1,4 @@
-# Bioskop API: test opterećenja (NBomber)
+# Cinema API: test opterećenja (NBomber)
 
 Projekat iz predmeta Napredne .NET tehnologije (FON, ISIT).
 Tema 1: Test opterećenja, kako se aplikacija ponaša kad je koristi mnogo ljudi.
