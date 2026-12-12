@@ -1,5 +1,8 @@
 ﻿using Application.Abstractions;
 using Infrastructure.Persistence.Repositories;
+using Application.Exceptions;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -27,7 +30,16 @@ namespace Infrastructure.Persistence
         public IProjekcijaRepository Projekcije { get; }
         public IKartaRepository Karte { get; }
 
-        public Task<int> SaveChangesAsync(CancellationToken ct = default)
-            => _context.SaveChangesAsync(ct);
+        public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                return await _context.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                throw new DuplikatException("Upis bi prekršio jedinstveni indeks.", ex);
+            }
+        }
     }
 }

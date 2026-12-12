@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Infrastructure.Persistence.Citanje;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -24,6 +25,8 @@ namespace Infrastructure
                 .UseAsyncSeeding((context, _, ct) => DbSeeder.SeedAsync((CinemaDbContext)context, ct)));
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            services.AddScoped<IProjekcijaCitanje, ProjekcijaCitanje>();
 
             services.AddIdentityCore<ApplicationUser>(options =>
             {

@@ -42,6 +42,13 @@ namespace CinemaAPI.ErrorHandling
                     Detail = exception.Message
                 },
 
+                DuplikatException => new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Konflikt",
+                    Detail = exception.Message
+                },
+
                 UnauthorizedException => new ProblemDetails
                 {
                     Status = StatusCodes.Status401Unauthorized,

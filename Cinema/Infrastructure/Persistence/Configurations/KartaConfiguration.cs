@@ -33,6 +33,10 @@ namespace Infrastructure.Persistence.Configurations
                 .HasForeignKey(k => k.KupacId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(k => new { k.ProjekcijaId, k.SedisteId })
+                .IsUnique()
+                .HasDatabaseName("UX_Karte_ProjekcijaId_SedisteId");
         }
     }
 }
